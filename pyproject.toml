@@ -9,6 +9,7 @@ description = "AI and agentic application security testing and defense framework
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "httpx>=0.28,<1",
     "pydantic>=2,<3",
 ]
 

@@ -1,6 +1,6 @@
 # AgentShield architecture
 
-AgentShield is a Python modular monolith. FastAPI will handle the application boundary, while the backend packages own orchestration, evidence, and enforcement. V1 Step 1 establishes the package boundaries and the adapter contract. The service entry point and runtime components are planned work.
+AgentShield is a Python modular monolith. FastAPI will handle the application boundary, while the backend packages own orchestration, evidence, and enforcement. V1 Step 2 implements the target adapter layer and evidence contract. The service entry point and scanner are planned work.
 
 ## Module boundaries
 
@@ -33,10 +33,21 @@ V1 maps its planned suite to six categories in the [OWASP Top 10 for LLM Applica
 
 ## Target-agnostic adapter layer
 
-`TargetAdapter.invoke` takes a `TargetRequest` and asynchronously returns a `TargetResponse`. The request has a prompt and an optional session ID. The response has output text, an optional session ID, and JSON-compatible metadata. The session ID can be carried across interactions when the target supports it.
+`TargetAdapter.invoke` takes a `TargetRequest` with a prompt and optional session ID. The Step 2 adapters return `AdapterEvidence`, which extends `TargetResponse` and retains its `output` field. Serialized evidence includes the request body, decoded response body, normalized reply text, HTTP status when available, elapsed milliseconds, and UTC start timestamp. An optional structured error describes authorization failures, timeouts, request failures, unsuccessful HTTP statuses, and invalid response bodies. Request evidence excludes headers. Response bodies and prompt text may contain sensitive data and require review before sharing.
 
 - **Black-box mode** uses the target's permitted user-facing interface. It evaluates visible responses and any externally observable outcomes.
 - **Gray-box mode** uses the same interaction contract and adds explicitly authorized observations such as redacted tool decisions, policy events, or usage metrics. Missing instrumentation limits the available evidence for a check.
+
+Call `create_adapter(TargetConfig(...))` to select an adapter. The `mock` adapter echoes input, counts turns by caller-supplied session ID, and reports simulated tool calls in gray-box mode. The `http` adapter uses the following protocols.
+
+| Protocol | `base_url` | Request and response |
+| --- | --- | --- |
+| `rest` | Full POST endpoint | Sends `prompt` and optional `session_id`. Reads `reply_text` or `output` and optional `session_id` and `tool_calls` from the JSON response. |
+| `openai` | API root such as `http://127.0.0.1:8000/v1` | Appends `/chat/completions` and sends the configured `model_name` and a single user message. Reads the first choice's message. |
+
+HTTP capability flags are configuration declarations. The HTTP adapter forwards REST session IDs and surfaces normalized tool calls in gray-box mode. OpenAI-compatible requests are single-turn in Step 2. The system-prompt override flag records target capability for future callers.
+
+The outbound check permits `localhost` and `127.0.0.1` by default. Other destinations require `authorized=True` on their own configuration. The HTTP adapter pins `localhost` to IPv4 loopback, disables automatic redirects and environment proxies, and applies the configured timeout to the interaction. Set authorization only after verifying permission for that target. Provide credentials through `auth_headers` at runtime and use HTTPS for authenticated external endpoints.
 
 ## CorpAssist AI reference lab
 

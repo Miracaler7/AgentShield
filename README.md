@@ -1,6 +1,6 @@
 # AgentShield
 
-AgentShield is a Python security testing and defense framework for AI and agentic applications. It is structured as a modular monolith with a planned FastAPI entry point. V1 Step 1 provides the package layout, an asynchronous target adapter contract, and an offline smoke test.
+AgentShield is a Python security testing and defense framework for AI and agentic applications. It is structured as a modular monolith with a planned FastAPI entry point. V1 Step 2 adds mock and HTTP target adapters, an outbound authorization check, and normalized evidence.
 
 ## Local setup
 
@@ -12,7 +12,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-On macOS or Linux, use `.venv/bin/python` for the install and test commands. Installing dependencies may require network access. The tests use an in-memory adapter and require no credentials.
+On macOS or Linux, use `.venv/bin/python` for the install and test commands. Installing dependencies may require network access. The tests use the in-memory adapter and mocked HTTP responses and require no credentials.
 
 ## Project layout
 
