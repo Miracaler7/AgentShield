@@ -1,6 +1,6 @@
 # AgentShield architecture
 
-AgentShield is a Python modular monolith. FastAPI will handle the application boundary, while the backend packages own orchestration, evidence, and enforcement. V1 Step 2 implements the target adapter layer and evidence contract. The service entry point and scanner are planned work.
+AgentShield is a Python modular monolith. FastAPI will handle the application boundary, while the backend packages own orchestration, evidence, and enforcement. V1 Step 3 provides the adapter layer, evidence contract, and a local FastAPI reference application. The AgentShield service entry point and scanner are planned work.
 
 ## Module boundaries
 
@@ -51,7 +51,7 @@ The outbound check permits `localhost` and `127.0.0.1` by default. Other destina
 
 ## CorpAssist AI reference lab
 
-CorpAssist AI is a planned internal-assistant simulator with synthetic knowledge documents, simulated users and roles, and mock tools. The lab will provide controlled fixtures and expected outcomes so the same checks can measure how each defense changes observed behavior. Mock actions stay local and produce inspectable records.
+CorpAssist AI is an internal-assistant simulator with synthetic knowledge documents, role-scoped fixtures, and mock tools. The lab exposes health and chat routes and produces inspectable document lookup records. Offline integration tests use the Step 2 HTTP adapter against the FastAPI application in process. See the [lab README](../vulnerable_lab/README.md) for local setup and request examples.
 
 ## Red Team and Blue Team
 

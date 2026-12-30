@@ -1,6 +1,6 @@
 # AgentShield
 
-AgentShield is a Python security testing and defense framework for AI and agentic applications. It is structured as a modular monolith with a planned FastAPI entry point. V1 Step 2 adds mock and HTTP target adapters, an outbound authorization check, and normalized evidence.
+AgentShield is a Python security testing and defense framework for AI and agentic applications. It is structured as a modular monolith. V1 Step 3 adds CorpAssist AI, a deterministic local FastAPI reference app for the target adapter.
 
 ## Local setup
 
@@ -17,7 +17,7 @@ On macOS or Linux, use `.venv/bin/python` for the install and test commands. Ins
 ## Project layout
 
 - `backend/` contains the adapter contract and packages for the scanner, evaluators, defenses, API, models, and reporting.
-- `vulnerable_lab/` is reserved for the CorpAssist AI reference lab.
+- `vulnerable_lab/` contains the [CorpAssist AI reference app](vulnerable_lab/README.md), its mock tools, and synthetic fixtures.
 - `test_suites/` is reserved for security check definitions and fixtures.
 - `tests/` contains AgentShield's own tests.
 - `docs/` contains the [architecture and roadmap](docs/architecture.md).

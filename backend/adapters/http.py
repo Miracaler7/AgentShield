@@ -36,7 +36,7 @@ class HTTPTargetAdapter(TargetAdapter):
     """Send one POST per interaction to the configured target."""
 
     def __init__(
-        self, config: TargetConfig, *, transport: httpx.MockTransport | None = None
+        self, config: TargetConfig, *, transport: httpx.AsyncBaseTransport | None = None
     ) -> None:
         if config.adapter != "http":
             raise ValueError("HTTPTargetAdapter requires an HTTP target configuration")
