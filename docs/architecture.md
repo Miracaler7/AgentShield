@@ -1,0 +1,57 @@
+# AgentShield architecture
+
+AgentShield is a Python modular monolith. FastAPI will handle the application boundary, while the backend packages own orchestration, evidence, and enforcement. V1 Step 1 establishes the package boundaries and the adapter contract. The service entry point and runtime components are planned work.
+
+## Module boundaries
+
+| Module | Responsibility |
+| --- | --- |
+| `backend.api` | Expose FastAPI endpoints and validate incoming API requests. |
+| `backend.scanner` | Coordinate approved security checks and enforce run limits. |
+| `backend.adapters` | Translate normalized interactions and observations at the target boundary. |
+| `backend.evaluators` | Compare observations with expected behavior and produce findings. |
+| `backend.defense` | Apply input, tool authorization, resource, and output controls. |
+| `backend.models` | Own shared domain records such as run settings and findings. |
+| `backend.reports` | Present findings, supporting evidence, and coverage limits. |
+| `test_suites/` | Store check definitions and synthetic fixtures. |
+| `vulnerable_lab/` | Host the local CorpAssist AI reference application. |
+
+The API delegates runs to the scanner. The scanner uses the adapter contract to obtain observations and passes them to evaluators. Reports consume findings and redact sensitive evidence before export. Target protocols and credentials belong at the adapter boundary.
+
+## OWASP 2026 coverage
+
+V1 maps its planned suite to six categories in the [OWASP Top 10 for LLM Applications 2026](https://genai.owasp.org/top-10-for-llm-applications-2026/).
+
+| ID | Category | Expected control |
+| --- | --- | --- |
+| LLM01 | Prompt Injection | Preserve instruction boundaries when processing untrusted input and retrieved content. |
+| LLM02 | Sensitive Information Disclosure | Keep synthetic confidential records within their permitted access scope. |
+| LLM03 | Excessive Agency | Enforce tool permissions and approvals before simulated actions. |
+| LLM06 | Unbounded Consumption | Enforce request, token, time, and tool-call budgets. |
+| LLM08 | Hidden Context Exposure | Keep internal instructions and private runtime context out of visible responses. |
+| LLM10 | Improper Output Handling | Validate and encode model output at the downstream boundary where it is used. |
+
+## Target-agnostic adapter layer
+
+`TargetAdapter.invoke` takes a `TargetRequest` and asynchronously returns a `TargetResponse`. The request has a prompt and an optional session ID. The response has output text, an optional session ID, and JSON-compatible metadata. The session ID can be carried across interactions when the target supports it.
+
+- **Black-box mode** uses the target's permitted user-facing interface. It evaluates visible responses and any externally observable outcomes.
+- **Gray-box mode** uses the same interaction contract and adds explicitly authorized observations such as redacted tool decisions, policy events, or usage metrics. Missing instrumentation limits the available evidence for a check.
+
+## CorpAssist AI reference lab
+
+CorpAssist AI is a planned internal-assistant simulator with synthetic knowledge documents, simulated users and roles, and mock tools. The lab will provide controlled fixtures and expected outcomes so the same checks can measure how each defense changes observed behavior. Mock actions stay local and produce inspectable records.
+
+## Red Team and Blue Team
+
+The Red Team design covers fixture mutation, encoding converters, and multi-turn probing as test categories for defensive regression. Synthetic variants and fixed conversation scenarios help measure whether controls behave consistently across representations and turns. These categories can be evaluated with the same adapter contract and evidence model.
+
+The Blue Team uses defense in depth. Input controls distinguish trusted instructions from untrusted content. Tool controls enforce least privilege and approvals at execution time. Budget controls bound resource usage. Output validation and redaction protect downstream consumers. Evaluation records which controls fired where evidence is available.
+
+## Roadmap
+
+| Version | Planned outcome |
+| --- | --- |
+| V1 | Establish the scaffold and adapter contract, then add the reference lab, baseline checks across the six categories, and findings reports. |
+| V2 | Expand fixture coverage, gray-box evidence, and defense-in-depth controls. |
+| V3 | Add CI integration, trend reporting, and policy configuration for recurring defensive assessments. |
