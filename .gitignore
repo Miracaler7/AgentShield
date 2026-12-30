@@ -13,6 +13,8 @@ dist/
 .coverage
 .coverage.*
 htmlcov/
+scan-results/
+*.scan.json
 
 # Local configuration
 .env

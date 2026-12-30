@@ -1,6 +1,6 @@
 # AgentShield architecture
 
-AgentShield is a Python modular monolith. FastAPI will handle the application boundary, while the backend packages own orchestration, evidence, and enforcement. V1 Step 3 provides the adapter layer, evidence contract, and a local FastAPI reference application. The AgentShield service entry point and scanner are planned work.
+AgentShield is a Python modular monolith. FastAPI will handle the application boundary, while the backend packages own orchestration, evidence, and enforcement. The current implementation includes the adapter layer, the local FastAPI reference application, and an offline evidence evaluation CLI.
 
 ## Module boundaries
 
@@ -20,7 +20,7 @@ The API delegates runs to the scanner. The scanner uses the adapter contract to 
 
 ## OWASP 2026 coverage
 
-V1 maps its planned suite to six categories in the [OWASP Top 10 for LLM Applications 2026](https://genai.owasp.org/top-10-for-llm-applications-2026/).
+V1 maps its offline suite to six categories in the [OWASP Top 10 for LLM Applications 2026](https://genai.owasp.org/top-10-for-llm-applications-2026/). The [benchmark documentation](../test_suites/README.md) describes the recorded checks, expected labels, and CLI.
 
 | ID | Category | Expected control |
 | --- | --- | --- |

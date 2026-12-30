@@ -12,15 +12,22 @@ dependencies = [
     "fastapi>=0.115,<1",
     "httpx>=0.28,<1",
     "pydantic>=2,<3",
+    "PyYAML>=6,<7",
     "uvicorn>=0.34,<1",
 ]
+
+[project.scripts]
+agentshield = "backend.scanner.cli:main"
 
 [project.optional-dependencies]
 test = ["pytest>=8,<10"]
 
 [tool.setuptools.packages.find]
-include = ["backend", "backend.*", "vulnerable_lab", "vulnerable_lab.*"]
+include = ["backend", "backend.*", "vulnerable_lab", "vulnerable_lab.*", "test_suites"]
 namespaces = false
+
+[tool.setuptools.package-data]
+test_suites = ["*.yaml", "*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
